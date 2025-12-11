@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Lab 19</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    button { margin: 5px; padding: 8px; }
+    .card { border: 1px solid #ccc; padding: 10px; border-radius: 8px; margin: 10px; display: inline-block; text-align: center; }
+    img { width: 120px; height: 120px; object-fit: contain; }
+    #contenedor10, #lista20, #salida { margin-top: 20px; }
+    #paginacion { margin-top: 20px; }
+    .cards3 { display: flex; gap: 15px; }
+  </style>
+</head>
+
+<body>
+  <h1>Lab. 19</h1>
+
+  <!-- Ejercicio 3 -->
+  <h2>3. Pide ID y muestra su nombre</h2>
+  <input id="idPoke" type="number" placeholder="ID Pokémon">
+  <button onclick="ej3()">Buscar</button>
+
+  <!-- Ejercicio 4 -->
+  <h2>4. Altura y peso de Pikachu</h2>
+  <button onclick="ej4()">Ver datos</button>
+
+  <!-- Ejercicio 5 -->
+  <h2>5. Altura y peso de Pikachu</h2>
+  <button onclick="ej5()">Ver datos</button>
+
+  <!-- Ejercicio 6 -->
+  <h2>6. Sprite frontal de Charizard</h2>
+  <button onclick="ej6()">Mostrar URL</button>
+
+  <!-- Ejercicio 7 -->
+  <h2>7. Listar primeros 20 Pokémon</h2>
+  <button onclick="ej7()">Listar</button>
+  <div id="lista20"></div>
+
+  <!-- Ejercicio 8 -->
+  <h2>8. Pokémon aleatorio</h2>
+  <button onclick="ej8()">Generar</button>
+
+  <!-- Ejercicio 9 -->
+  <h2>9. Buscador visual</h2>
+  <input id="buscador9" placeholder="ID o nombre">
+  <button onclick="ej9()">Buscar</button>
+  <div id="salida"></div>
+
+  <!-- Ejercicio 10 -->
+  <h2>10. Pokémon del 1 al 10</h2>
+  <button onclick="ej10()">Mostrar</button>
+  <div id="contenedor10"></div>
+
+  <!-- Ejercicio 11 -->
+  <h2>11. Tipos de un Pokémon</h2>
+  <input id="busca11" placeholder="ID o nombre">
+  <button onclick="ej11()">Ver tipos</button>
+  <div id="out11"></div>
+
+  <!-- Ejercicio 12 y 13 -->
+  <h2>12-13. Stats de un Pokémon</h2>
+  <input id="statsInput" placeholder="ID o nombre">
+  <button onclick="ej13()">Mostrar stats</button>
+  <div id="out13"></div>
+
+  <!-- Ejercicio 14 -->
+  <h2>14. 12 Pokémon en tarjetas</h2>
+  <button id="cargar12" onclick="cargar12()">Cargar Pokémon 1-12</button>
+  <div class="cards3" id="vista3"></div>
+  <div id="paginacion">
+    <button onclick="prev3()">Anterior</button>
+    <button onclick="next3()">Siguiente</button>
+  </div>
+
+  <script>
+    /* Ej3*/
+    function ej3() {
+      const id = document.getElementById("idPoke").value;
+      fetch(`https://pokeapi.co/api/v2/pokemon/${id}`)
+        .then(r => r.json())
+        .then(d => alert("Nombre: " + d.name))
+        .catch(e => alert("No encontrado"));
+    }
+
+    /*Ej4*/
+    function ej4() {
+      fetch("https://pokeapi.co/api/v2/pokemon/25")
+        .then(r => r.json())
+        .then(d => alert(`Pikachu: altura=${d.height}, peso=${d.weight}`));
+    }
+
+    /*Ej5*/
+    async function ej5() {
+      const r = await fetch("https://pokeapi.co/api/v2/pokemon/25");
+      const d = await r.json();
+      alert(`Pikachu: altura=${d.height}, peso=${d.weight}`);
+    }
+
+    /*Ej6*/
+    function ej6() {
+      fetch("https://pokeapi.co/api/v2/pokemon/6")
+        .then(r => r.json())
+        .then(d => alert("Sprite: " + d.sprites.front_default));
+    }
+
+    /*Ej7 */
+    function ej7() {
+      fetch("https://pokeapi.co/api/v2/pokemon?limit=20")
+        .then(r => r.json())
+        .then(data => {
+          const div = document.getElementById("lista20");
+          div.innerHTML = "";
+          data.results.forEach((p, i) => {
+            div.innerHTML += `${i + 1}. ${p.name}<br>`;
+          });
+        });
+    }
+
+    /*Ej8*/
+    function ej8() {
+      const id = Math.floor(Math.random() * 898) + 1;
+      fetch(`https://pokeapi.co/api/v2/pokemon/${id}`)
+        .then(r => r.json())
+        .then(d => alert(`Salió ID ${id}: ${d.name}`));
+    }
+
+    /*Ej9*/
+    async function ej9() {
+      const q = document.getElementById("buscador9").value.toLowerCase();
+      const out = document.getElementById("salida");
+      out.innerHTML = "Cargando...";
+      try {
+        const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${q}`);
+        const d = await r.json();
+        const hab = d.abilities.map(x => x.ability.name).join(", ");
+        out.innerHTML = `
+          <div class="card">
+            <img src="${d.sprites.front_default}">
+            <h3>${d.name} (ID ${d.id})</h3>
+            <p>Altura: ${d.height}</p>
+            <p>Peso: ${d.weight}</p>
+            <p>Habilidades: ${hab}</p>
+          </div>
+        `;
+      } catch {
+        out.innerHTML = "No encontrado";
+      }
+    }
+
+    /*Ej10*/
+    async function ej10() {
+      const div = document.getElementById("contenedor10");
+      div.innerHTML = "";
+      for (let id = 1; id <= 10; id++) {
+        const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+        const d = await r.json();
+        div.innerHTML += `
+          <div class="card">
+            <img src="${d.sprites.front_default}">
+            <b>${d.name}</b><br>ID: ${d.id}
+          </div>
+        `;
+      }
+    }
+
+    /*  Ej11*/
+    async function ej11() {
+      const q = document.getElementById("busca11").value.toLowerCase();
+      const out = document.getElementById("out11");
+      try {
+        const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${q}`);
+        const d = await r.json();
+        const tipos = d.types.map(t => t.type.name).join(", ");
+        out.innerHTML = `
+          <div class="card">
+            <img src="${d.sprites.front_default}">
+            <h3>${d.name}</h3>
+            Tipos: ${tipos}
+          </div>
+        `;
+      } catch {
+        out.innerHTML = "No encontrado";
+      }
+    }
+
+    /*Ej12 + Ej13*/
+    async function ej13() {
+      const q = document.getElementById("statsInput").value.toLowerCase();
+      const out = document.getElementById("out13");
+      try {
+        const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${q}`);
+        const d = await r.json();
+        out.innerHTML = `
+          <h3>${d.name} (ID ${d.id})</h3>
+          <img src="${d.sprites.front_default}">
+          <table border="1" cellpadding="5">
+            ${d.stats.map(s => `<tr><td>${s.stat.name}</td><td>${s.base_stat}</td></tr>`).join("")}
+          </table>
+        `;
+      } catch {
+        out.innerHTML = "No encontrado";
+      }
+    }
+    /*Ej14*/
+    let lista12 = [];
+    let page = 0;
+    async function cargar12() {
+      lista12 = [];
+      for (let id = 1; id <= 12; id++) {
+        const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+        const d = await r.json();
+        lista12.push(d);
+      }
+      render3();
+    }
+    function render3() {
+      const vista = document.getElementById("vista3");
+      vista.innerHTML = "";
+      const inicio = page * 3;
+      const fin = inicio + 3;
+      const trozo = lista12.slice(inicio, fin);
+      trozo.forEach(p => {
+        vista.innerHTML += `
+          <div class="card">
+            <img src="${p.sprites.front_default}">
+            <b>${p.name}</b><br>ID: ${p.id}
+          </div>
+        `;
+      });
+    }
+    function next3() {
+      if ((page + 1) * 3 < lista12.length) {
+        page++;
+        render3();
+      }
+    }
+    function prev3() {
+      if (page > 0) {
+        page--;
+        render3();
+      }
+    }
+  </script>
+</body>
+</html>
